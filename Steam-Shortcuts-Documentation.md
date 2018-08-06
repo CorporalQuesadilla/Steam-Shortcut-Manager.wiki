@@ -13,7 +13,7 @@ The file always begins with
 ```
 \x00shortcuts\x00
 ```
-contains all shortcuts consecutively,
+then contains all shortcut entries consecutively,
 
 and ends with
 ```
@@ -44,10 +44,10 @@ Each entry follows this pattern following pattern. I think making an actual tabl
 As you can see, there are several parts to an entry, all on one line using special delimiters. Each entry is consecutive - the delimiters between entries are included with the above formula. As such, my program simply inserts entries before the final two characters of the file. I also try to detect the last known entryID and increment by 1.
 
 * The data type refers to the input - \x01 indicates String, \x02 indicates boolean, \x00 indicates list
-* Strings must be encapsulated in quotes (aside from launch options)
+* Strings seem like they must be encapsulated in quotes (aside from launch options?)
 * Bools treat '\x01' as True and '\x00' as False
 * Lists are as follows: '\x01' + index + '\x00' + Contents + '\x00'. Just repeat this for multiple entries and increment the index. The only list is the 'tags' - the categories you want it to appear under. Contents refers to the string representing the category name.
-* I have no idea about Date. Not sure why LastPlayTime is marked as a bool - it's just 4 characters, usually ending in '[' (maybe?). All 4 being '\x00' is fine too (default?).
+* I have no idea about Date. Not sure why LastPlayTime is marked as a bool - it's just 4 characters, usually ending in '[' (maybe?). All 4 being '\x00' is fine too (default for "Never Played"?).
 
 # Attributes
 Attribute | Explanation | Data Type
