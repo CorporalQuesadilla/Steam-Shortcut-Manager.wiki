@@ -41,29 +41,27 @@ Each entry follows this pattern following pattern. I think making an actual tabl
     newEntry = full_entryID + full_appName + full_quotedPath + full_startDir + full_iconPath + full_shortcutPath + full_launchOptions + full_isHidden + full_allowDeskConf + full_allowOverlay + full_openVR + full_tags
     return newEntry
 ```
-As you can see, there are several parts to an entry, all on one line using special delimiters. Each entry is consecutive - the delimiters are included with the above formula.
+As you can see, there are several parts to an entry, all on one line using special delimiters. Each entry is consecutive - the delimiters between entries are included with the above formula. As such, my program simply inserts entries before the final two characters of the file. I also try to detect the last known entryID and increment by 1.
 
 * The data type refers to the input - \x01 indicates String, \x02 indicates boolean, \x00 indicates list
 * Strings must be encapsulated in quotes (aside from launch options)
 * Bools treat '\x01' as True and '\x00' as False
-* Lists are as follows: '\x01' + index + '\x00' + tagContents + '\x00'
+* Lists are as follows: '\x01' + index + '\x00' + Contents + '\x00'. Just repeat this for multiple entries and increment the index. The only list is the 'tags' - the categories you want it to appear under. Contents refers to the string representing the category name.
 * I have no idea about Date. Not sure why LastPlayTime is marked as a bool - it's just 4 characters, usually ending in '[' (maybe?). All 4 being '\x00' is fine too (default?).
 
 # Attributes
-              Argument                 Explanation
-              --------                 -----------
-              Path to Shortcuts.vdf    Requires Your personal ID - steamID3 [U:1:THIS_PART_HERE_COPY_ME] from https://steamidfinder.com/
-                                           This is for the local path to your shortcuts.vdf file we're modifying,
-                                           located in \Path\To\Steam\userdata\USERIDHERE\config\shortcuts.vdf. Use double quotes.
-              Name of program          Whatever you want to call it. In double quotes if it has spaces or other funky characters
-              Path to program or URL   In double quotes if the path has spaces or other funky characters
-              Path to start program    Basically the folder it's in (use double quotes)
-              Path to icon             Optional place to source the icon. In double quotes. BTW, I'm not sure where the Grid/BigPicture image comes from
-              Shortcut path            No idea what this is. Just do "" (literally 'the empty string' - two double quotes in a row)
-              Launch options           Probably needs double quotes if you got any spaces or other funky characters in there
-              Hidden?                  Put a 1 here to make it only visible under "Hidden", anything else won't hide it. You need something though. 0 is fine.
-              Allow Desktop Config?    Use controller's Desktop Configurations in this game. Put a 1 to enable it, anything else to disable. You need something though. 0 is fine.
-              Allow Steam Overlay?     Put a 1 to enable it, anything else to disable. You need something though. 0 is fine.
-              In VR library?           For the 'VR Library' Category. Put a 1 to enable it, anything else to disable. You need something though. 0 is fine.
-              Last Play Time           Date last played. No idea how this works yet. For now, put 0 and I'll take care of it (mark it as "Never Played")
-              Categories               Any categories you want it to appear in. If you use spaces in a category name, put it in double quotes
+              Attribute |                Explanation
+              --------   |              -----------
+              Entry ID    |             The shortcut's ID. First shortcut is 0. Not sure if there's any harm skipping around.              
+              App Name     |            Name of the shortcut
+              exe           |           Quoted path to the executable OR its URL. Yes, even steam:// links work!
+              StartDir       |          Quoted path to the directory above lies in.
+              icon            |         Optional place to source the icon. Also in double quotes. BTW, I'm not sure where the Grid/BigPicture image comes from.
+              Shortcut Path    |        No idea what this is. Just do "" (literally 'the empty string' - two double quotes in a row)
+              Launch Options    |       Any arguments to pass to the executable. Again, probably in quotes.
+              Is Hidden          |      If it's in the "Hidden" subset of the library. Boolean.
+              Allow Desktop Config|     Use controller's Desktop Configurations in this game. Boolean.
+              Allow Steam Overlay  |    Allows hotkey (typically shift+tab) to open Steam overlay in-game. Boolean.
+              In VR library         |   For the 'VR Library' Category. Boolean.
+              Last Play Time         |  Date last played. "Never played" is four consecutive \x00.
+              Tags                    | Any categories you want it to appear in. List.
