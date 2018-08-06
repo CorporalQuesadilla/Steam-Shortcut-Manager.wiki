@@ -50,18 +50,18 @@ As you can see, there are several parts to an entry, all on one line using speci
 * I have no idea about Date. Not sure why LastPlayTime is marked as a bool - it's just 4 characters, usually ending in '[' (maybe?). All 4 being '\x00' is fine too (default?).
 
 # Attributes
-              Attribute | Explanation
-              -------- | -----------
-              Entry ID | The shortcut's ID. First shortcut is 0. Not sure if there's any harm skipping around.              
-              App Name | Name of the shortcut
-              exe | Quoted path to the executable OR its URL. Yes, even steam:// links work!
-              StartDir | Quoted path to the directory above lies in.
-              icon | Optional place to source the icon. Also in double quotes. BTW, I'm not sure where the Grid/BigPicture image comes from.
-              Shortcut Path | No idea what this is. Just do "" (literally 'the empty string' - two double quotes in a row)
-              Launch Options | Any arguments to pass to the executable. Again, probably in quotes.
-              Is Hidden | If it's in the "Hidden" subset of the library. Boolean.
-              Allow Desktop Config | Use controller's Desktop Configurations in this game. Boolean.
-              Allow Steam Overlay | Allows hotkey (typically shift+tab) to open Steam overlay in-game. Boolean.
-              In VR library | For the 'VR Library' Category. Boolean.
-              Last Play Time | Date last played. "Never played" is four consecutive \x00.
-              Tags | Any categories you want it to appear in. List.
+Attribute | Explanation
+-------- | -----------
+Entry ID | The shortcut's ID. First shortcut is 0. Not sure if there's any harm skipping around.              
+App Name | Name of the shortcut
+exe | Quoted path to the executable OR its URL. Yes, even steam:// links work!
+StartDir | Quoted path to the directory above lies in.
+icon | Optional place to source the icon. Also in double quotes. BTW, I'm not sure where the Grid/BigPicture image comes from.
+Shortcut Path | No idea what this is. Just do "" (literally 'the empty string' - two double quotes in a row)
+Launch Options | Any arguments to pass to the executable. Again, probably in quotes.
+Is Hidden | If it's in the "Hidden" subset of the library. Boolean.
+Allow Desktop Config | Use controller's Desktop Configurations in this game. Boolean.
+Allow Steam Overlay | Allows hotkey (typically shift+tab) to open Steam overlay in-game. Boolean.
+In VR library | For the 'VR Library' Category. Boolean.
+Last Play Time | Date last played. "Never played" is four consecutive \x00.
+Tags | Any categories you want it to appear in. List.
