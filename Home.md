@@ -1,1 +1,1 @@
-Welcome to the Steam-Shortcut-Manager wiki!
+[Click here for Wiki](https://github.com/CorporalQuesadilla/Steam-Shortcut-Manager/wiki/Steam-Shortcuts-Documentation)
