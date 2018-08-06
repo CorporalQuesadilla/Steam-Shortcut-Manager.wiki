@@ -50,18 +50,37 @@ As you can see, there are several parts to an entry, all on one line using speci
 * I have no idea about Date. Not sure why LastPlayTime is marked as a bool - it's just 4 characters, usually ending in '[' (maybe?). All 4 being '\x00' is fine too (default?).
 
 # Attributes
-Attribute | Explanation
--------- | -----------
-Entry ID | The shortcut's ID. First shortcut is 0. Not sure if there's any harm skipping around.              
-App Name | Name of the shortcut
-exe | Quoted path to the executable OR its URL. Yes, even steam:// links work!
-StartDir | Quoted path to the directory above lies in.
-icon | Optional place to source the icon. Also in double quotes. BTW, I'm not sure where the Grid/BigPicture image comes from.
-Shortcut Path | No idea what this is. Just do "" (literally 'the empty string' - two double quotes in a row)
-Launch Options | Any arguments to pass to the executable. Again, probably in quotes.
-Is Hidden | If it's in the "Hidden" subset of the library. Boolean.
-Allow Desktop Config | Use controller's Desktop Configurations in this game. Boolean.
-Allow Steam Overlay | Allows hotkey (typically shift+tab) to open Steam overlay in-game. Boolean.
-In VR library | For the 'VR Library' Category. Boolean.
-Last Play Time | Date last played. "Never played" is four consecutive \x00.
-Tags | Any categories you want it to appear in. List.
+Attribute | Explanation | Data Type
+-------- | ----------- | ----------
+Entry ID | The shortcut's ID. First shortcut is 0. Not sure if there's any harm skipping around. | Integer             
+App Name | Name of the shortcut | String
+exe | Quoted path to the executable OR its URL. Yes, even steam:// links work! | String - Quoted Path
+StartDir | Quoted path to the directory above lies in. | String - Quoted Path
+icon | Optional place to source the icon. Also in double quotes. BTW, I'm not sure where the Grid/BigPicture image comes from. | String - Quoted Path
+Shortcut Path | No idea what this is. Just do "" (literally 'the empty string' - two double quotes in a row) | String - Quoted Path?
+Launch Options | Any arguments to pass to the executable. Again, probably in quotes. | String - Quoted?
+Is Hidden | If it's in the "Hidden" subset of the library. | Boolean
+Allow Desktop Config | Use controller's Desktop Configurations in this game. | Boolean
+Allow Steam Overlay | Allows hotkey (typically shift+tab) to open Steam overlay in-game. | Boolean
+In VR library | For the 'VR Library' Category. | Boolean
+Last Play Time | Date last played. "Never played" is four consecutive \x00. | DateTime?
+Tags | Any categories you want it to appear in. | List
+
+# URL Structure
+Every shortcut, when placed on the desktop, is given a steam:// shortcut. I don't understand quite how this works, just know it's a CRC of **App Name** and **exe**. My code can successfully generate this when adding shortcuts. However, it uses an excerpt of code from [Scott Rice's ICE program](https://github.com/scottrice/Ice). Here is his explanation - see the getURL function in shortcuts.py for how I use it in context, or his project's file of interest [here](https://github.com/scottrice/Ice/blob/7130b54c8d2fa7d0e2c0994ca1f2aa3fb2a27ba9/ice/steam_grid.py).
+
+    """
+    This filename [sic - in this case, refers to URL appID] is a 64bit
+    integer, where the first 32bits are a CRC32 based off of the name and
+    target (with the added condition that the first bit is always high), and
+    the last 32bits are 0x02000000.
+    """
+    # This will seem really strange (where I got all of these values), but I
+    # got the xor_in and xor_out from disassembling the steamui library for
+    # OSX. The reflect_in, reflect_out, and poly I figured out via trial and
+    # error.
+    algorithm = crc_algorithms.Crc(width = 32, poly = 0x04C11DB7, reflect_in = True, xor_in = 0xffffffff, reflect_out = True, xor_out = 0xffffffff)
+    input_string = ''.join([inputTuple[2],inputTuple[1]])
+    top_32 = algorithm.bit_by_bit(input_string) | 0x80000000
+    full_64 = (top_32 << 32) | 0x02000000
+    return str(full_64)
