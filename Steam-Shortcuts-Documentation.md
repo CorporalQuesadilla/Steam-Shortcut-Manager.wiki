@@ -2,20 +2,30 @@
 
 Steam shortcuts allow games and other applications to be launched through Steam. This is beneficial for multiple reasons, such as having a unified library for all games on your computer or easy-to-modify custom controller mappings for non-Steam games.
 
+These shortcuts can also be accessed by following a steam:// URL based on its local path and name - see below for more info.
+
 The miniature database holding all the information about the non-Steam shortcuts for that device are stored locally in Steam\userdata\ID_HERE\config\\**shortcuts.vdf**
 
 # File Structure
 
-The file is a simple, single-line database. It uses a few weird ASCII characters as delimiters and to denote data types.
+The file is a simple, **single-line** database (there are never any line breaks). It uses a few weird ASCII characters as delimiters and to denote data types. I show the UTF-8 (I think?) encoded representation of these characters to represent them in this document, as they typically are rendered completely invisible by most text editors or browsers. This is also the representation used in my program (Python based) to insert/read these characters.
 
+
+## Header
 The file always begins with 
 
 ```
 \x00shortcuts\x00
 ```
-then contains all shortcut entries consecutively,
 
-and ends with
+and is immediately followed by the Body.
+
+## Body
+
+This contains all shortcut entries consecutively (see entry structure below) and ends with the Footer.
+
+## Footer
+Immediately following the body are the two following characters, signifying the end of the file.
 ```
 \x08\x08
 ```
@@ -41,13 +51,14 @@ Each entry follows this pattern following pattern. I think making an actual tabl
     newEntry = full_entryID + full_appName + full_quotedPath + full_startDir + full_iconPath + full_shortcutPath + full_launchOptions + full_isHidden + full_allowDeskConf + full_allowOverlay + full_openVR + full_tags
     return newEntry
 ```
-As you can see, there are several parts to an entry, all on one line using special delimiters. Each entry is consecutive - the delimiters between entries are included with the above formula. As such, my program simply inserts entries before the final two characters of the file. I also try to detect the last known entryID and increment by 1.
+As you can see, there are several parts to an entry, all on one line using special delimiters. Each entry is consecutive - the delimiters between entries are included with the above formula. As such, my program simply inserts entries before the final two characters of the file. I also try to detect the last known entryID and increment that by 1.
 
-* The data type refers to the input - \x01 indicates String, \x02 indicates boolean, \x00 indicates list
-* Strings seem like they must be encapsulated in quotes (aside from launch options?)
-* Bools treat '\x01' as True and '\x00' as False
-* Lists are as follows: '\x01' + index + '\x00' + Contents + '\x00'. Just repeat this for multiple entries and increment the index. The only list is the 'tags' - the categories you want it to appear under. Contents refers to the string representing the category name.
-* I have no idea about Date. Not sure why LastPlayTime is marked as a bool - it's just 4 characters, usually ending in '[' (maybe?). All 4 being '\x00' is fine too (default for "Never Played"?).
+## Notes
+* The **data type** always comes before the attribute it refers to. For the record, \x01 indicates String, \x02 indicates boolean, \x00 indicates list.\.
+* Most **Strings** seem like they must be encapsulated in double quotes. Some, like Launch Options or App Name, seem to work fine without it.
+* **Bools** treat '\x01' as True and '\x00' as False.
+* **Lists** are as follows: '\x01' + index + '\x00' + Contents + '\x00'. Just repeat this for multiple entries and increment the index. The only list is the 'tags' - the categories you want it to appear under. Contents refers to the string representing the category name.
+* I have no idea about **Date**. Not sure why LastPlayTime is marked as a bool - it's just 4 characters, usually ending in '[' (maybe?). All 4 being '\x00' is fine too (default for "Never Played"?).
 
 # Attributes
 Attribute | Explanation | Data Type
@@ -56,8 +67,8 @@ Entry ID | The shortcut's ID. First shortcut is 0. Not sure if there's any harm 
 App Name | Name of the shortcut | String
 exe | Quoted path to the executable OR its URL. Yes, even steam:// links work! | String - Quoted Path
 StartDir | Quoted path to the directory above lies in. | String - Quoted Path
-icon | Optional place to source the icon. Also in double quotes. BTW, I'm not sure where the Grid/BigPicture image comes from. | String - Quoted Path
-Shortcut Path | No idea what this is. Just do "" (literally 'the empty string' - two double quotes in a row) | String - Quoted Path?
+icon | Optional place to source the icon. Empty string is fine, but anything else seems to need double quote encapsulation. BTW, I'm not sure where the Grid/BigPicture image comes from. Maybe this path? | String - Quoted Path
+Shortcut Path | No idea what this is. Leaving blank (literally 'the empty string') works fine | String - Quoted Path?
 Launch Options | Any arguments to pass to the executable. Again, probably in quotes. | String - Quoted?
 Is Hidden | If it's in the "Hidden" subset of the library. | Boolean
 Allow Desktop Config | Use controller's Desktop Configurations in this game. | Boolean
@@ -67,7 +78,7 @@ Last Play Time | Date last played. "Never played" is four consecutive \x00. | Da
 Tags | Any categories you want it to appear in. | List
 
 # URL Structure
-Every shortcut, when placed on the desktop, is given a steam:// shortcut. I don't understand quite how this works, just know it's a CRC of **App Name** and **exe**. My code can successfully generate this when adding shortcuts. However, it uses an excerpt of code from [Scott Rice's ICE program](https://github.com/scottrice/Ice). Here is his explanation - see the getURL function in shortcuts.py for how I use it in context, or his project's file of interest [here](https://github.com/scottrice/Ice/blob/7130b54c8d2fa7d0e2c0994ca1f2aa3fb2a27ba9/ice/steam_grid.py).
+Every shortcut, when placed on the desktop, is given a steam:// shortcut. I don't understand quite how this works, just that it's a CRC of **App Name** and **exe**. My code can successfully generate this when adding shortcuts. However, it uses an excerpt of code from [Scott Rice's ICE program](https://github.com/scottrice/Ice). Below is his explanation - see the getURL function in shortcuts.py for how I use it in context, or his project's file of interest [here](https://github.com/scottrice/Ice/blob/7130b54c8d2fa7d0e2c0994ca1f2aa3fb2a27ba9/ice/steam_grid.py).
 
     """
     This filename [sic - in this case, refers to URL appID] is a 64bit
